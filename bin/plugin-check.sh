@@ -26,13 +26,12 @@ fi
 if [ ! -f "$PHAR" ]; then
 	curl -sL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o "$PHAR"
 	chmod +x "$PHAR"
+fi
 
-# 3.5 wp- config .php生成（SQLiteドロップイン用ダミー定数）
+# 3.5 wp-config.php 生成（SQLiteドロップイン用ダミー定数）
 if [ ! -f "$WP_DIR/wp-config.php" ]; then
-	php"$PHAR"--path="$WP_DIR" config create -- dbname=wordpress_test -- dbuser=root --dbpass= --dbhost=localhost --skip-check
+	php "$PHAR" --path="$WP_DIR" config create --dbname=wordpress_test --dbuser=root --dbpass= --dbhost=localhost --skip-check
 fi
-fi
-
 
 #3.6未インストールならWordPressをインストール
 if ! php "$PHAR" --path="$WP_DIR" core is-installed >/dev/null 2>&1 ; then

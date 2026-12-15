@@ -53,6 +53,7 @@ jobs:
           php-version: '${{ matrix.php }}'
           tools: composer
           extensions: pdo_sqlite, sqlite3
+      - run: composer install --no-interaction
       # SQLite ドロップイン方式: MySQL サービス不要。テスト DB は自動作成される
       - name: Prepare test environment
         env:
@@ -92,16 +93,21 @@ jobs:
         run: |
           nohup npx wp-playground-cli server \
             --blueprint=playground/e2e.blueprint.json \
-            --mount-before-install="$PWD:/wordpress/wp-content/plugins/next-disable-admin-bar-hover"\
+            --mount-before-install="$PWD:/wordpress/wp-content/plugins/next-disable-admin-bar-hover" \
             --port=9400 > playground-server.log 2>&1 &
+          # 初期化完了前でも 302 を返すため、"Ready!" ログと管理画面の実表示の両方を待つ
+          # （管理画面の初回表示は遅いので、ウォームアップも兼ねる）
           for i in $(seq 1 90); do
-            if curl -sf -o /dev/null http://127.0.0.1:9400/wp-json/; then
+            if grep -q 'Ready!' playground-server.log &&
+              curl -sfL --max-time 60 -c /tmp/pg-cookies.txt -b /tmp/pg-cookies.txt \
+                -o /tmp/pg-admin.html http://127.0.0.1:9400/wp-admin/ &&
+              grep -q '<body class="wp-admin' /tmp/pg-admin.html; then
               echo "Playground server is ready"
               exit 0
             fi
             sleep 5
           done
-          echo "Play ground server did not become ready in time" >&2
+          echo "Playground server did not become ready in time" >&2
           tail -n 50 playground-server.log >&2
           exit 1
       - name: Run E2E tests
@@ -109,6 +115,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: playwright-test-results
+          path: |
+            test-results/
+            playground-server.log
           retention-days: 7
