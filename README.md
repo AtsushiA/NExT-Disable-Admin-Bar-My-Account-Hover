@@ -63,6 +63,72 @@ WordPressのアドミンバーのトップセカンダリメニュー（`#wp-adm
 - カスタムクラス `next-dah-open` の付与によるクリック時のサブメニュー表示（JavaScript）
 - アドミンバー外クリック時のサブメニューを閉じる動作（JavaScript）
 
+## 開発・テスト
+
+このプラグインの開発・テストは **WordPress Playground**（`@wp-playground/cli`）ベースです。Docker / wp-env は不要で、テスト DB は SQLite ドロップインで動作します。
+
+### 前提
+
+- Node.js 20.18 以上
+- PHP 8.x（ PHPUnit のローカル実行に必要）
+- Composer（PHP 系開発ツール）
+
+### セットアップ
+
+```bash
+npm ci
+composer install
+```
+
+### 開発サイト
+
+```bash
+npm run playground
+```
+
+`http://127.0.0.1:9400` に Playground が起動し、プロジェクト内のプラグインがマウントされ、管理者は自動ログインされます（ユーザー: `admin` / パスワード: `password`）。初回起動時は PHP(WASM) と WordPress のダウンロードのため数分かかります。永続化されたサイトは `npx wp-playground-cli start --reset` で作り直せます。
+
+### E2Eテスト（ Playwright）
+
+ターミナル1でサーバーを起動し、ターミナル2でテストを実行します:
+
+```bash
+npm run test:e2e :server   # ターミナル1: Playground サーバー（ポート9400）
+npm run test:e2e           # ターミナル2: Playwright テスト
+```
+
+### PHPUnit（ユニット＋統合）
+
+```bash
+ npm run test:phpunit
+```
+
+内部では `bin/install- wps-tests. sh` が WordPress コアとテストスイートを取得し（ Git クローン、svn 不要）、SQLite ドロップインでテスト用 DB を構築します。手動実行する場合:
+
+```bash
+bash bin/ install-wp-tests.sh wordpress_test root '' 127.0.0.1 latest true
+WP_TESTS_DIR="${TMPDIR:- /tmp}/wordpress- tests-lib" vendor/bin/phpunit --bootstrap tests/phpunit/bootstrap.php
+```
+
+### プラグインチェック（Plugin Check）
+
+```bash
+ npm run plugin-check
+```
+
+`bin/plugin- check.sh` が WP コア＋ SQLite ドロップイン＋ `wp -cli. phar` を使い、Docker  なしで `wp plugin check` と同等の検査を実行します。
+
+### CI（ GitHub Actions）
+
+`.github/workflows/ci.yml` のジョブはすべて Docker 不要です:
+
+| ジョブ | 実行方式 |
+|---|---|
+| phpcs / PHPStan | ホスト PHP による静的解析 |
+|PHPUnit（ WP latest/6.8 × PHP 8.3/8.4） | SQLite ドロップイン上の PHPUnit |
+| Plugin Check | `bin/plugin- check.sh`（SQLite + wp-cli. phar） |
+| E2E | WordPress Playground サーバー上の Playwright |
+
 ## ライセンス
 
 GPL v2 or later

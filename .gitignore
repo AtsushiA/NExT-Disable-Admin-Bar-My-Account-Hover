@@ -18,10 +18,8 @@ vendor/
 # Build artifacts
 *.zip
 
-# wp-env
-.wp-env.override.json
+# WordPress / Playground artifacts
 debug.log
-db.sql
 
 # Test cache
 .phpunit.result.cache
