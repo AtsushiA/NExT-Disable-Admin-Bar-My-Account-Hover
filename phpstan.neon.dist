@@ -1,0 +1,10 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 8
+	phpVersion: 70400
+	scanFiles:
+		- disable-adminbar-hover.php
+	paths:
+		- disable-adminbar-hover.php

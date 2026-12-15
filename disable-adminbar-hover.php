@@ -3,7 +3,7 @@
  * Plugin Name: NExT Disable Admin Bar Hover
  * Plugin URI: https://next-season.net
  * Description: アドミンバーのトップセカンダリメニューのマウスオーバー機能を無効化します
- * Version: 1.1.1
+ * Version: 1.2.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: NExT-Season
