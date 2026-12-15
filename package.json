@@ -5,13 +5,17 @@
   "private": true,
   "scripts": {
     "prepare": "husky",
+    "playground": "wp-playground-cli start",
+    "test:e2e:server": "wp-playground-cli server --blueprint=playground/e2e.blueprint.json --mount-before-install=\"$PWD:/wordpress/wp-content/plugins/next-disable-admin-bar-hover\" --port=9400",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:phpunit": "bash bin/install-wp-tests.sh wordpress_test root '' 127.0.0.1 latest true && WP_TESTS_DIR=\"${TMPDIR:-/tmp}/wordpress-tests-lib\" vendor/bin/phpunit --bootstrap tests/phpunit/bootstrap.php",
+    "plugin-check": "bin/plugin-check.sh"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
     "@wordpress/e2e-test-utils-playwright": "^1",
-    "@wordpress/env": "^10",
+    "@wp-playground/cli": "^3.1.68",
     "husky": "^9",
     "lint-staged": "^15"
   },
