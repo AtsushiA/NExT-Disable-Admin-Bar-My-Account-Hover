@@ -7,6 +7,7 @@ setup( 'authenticate', async ( { page, baseURL } ) => {
 	await page.fill( '#user_login', 'admin' );
 	await page.fill( '#user_pass', 'password' );
 	await page.click( '#wp-submit' );
-	await expect( page.locator( 'body.wp-admin' ) ).toBeVisible();
+	// Playground の管理画面は初回表示が遅いため、既定の 5 秒より長く待つ.
+	await expect( page.locator( 'body.wp-admin' ) ).toBeVisible( { timeout: 20000 } );
 	await page.context().storageState( { path: authFile } );
 } );
