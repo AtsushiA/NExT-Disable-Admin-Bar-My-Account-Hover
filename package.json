@@ -1,6 +1,6 @@
 {
   "name": "next-disable-adminbar-hover",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "アドミンバーのトップセカンダリメニューのマウスオーバー機能を無効化するWordPressプラグイン",
   "private": true,
   "scripts": {
