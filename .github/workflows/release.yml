@@ -18,7 +18,8 @@ jobs:
       - name: Get plugin metadata
         id: meta
         run: |
-          PLUGIN_SLUG=$(basename "$(pwd)")
+          # 1.1.x までの配布フォルダ名と一致させる（変えると別プラグイン扱いになり上書き更新されない）
+          PLUGIN_SLUG="next-disable-adminbar-hover"
           VERSION="${GITHUB_REF_NAME#v}"
           echo "slug=${PLUGIN_SLUG}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
